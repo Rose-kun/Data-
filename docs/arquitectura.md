@@ -1,0 +1,7 @@
+# Arquitectura
+
+`domain.py` valida y congela el modelo. `structures/` contiene la tabla hash encadenada re-dimensionable y el AVL; ambas son implementaciones propias. `engine.py` integra el motor indexado y el motor de referencia en memoria. `scenarios.py` genera transacciones sintéticas. `benchmarks/` aloja candidatos y medición, `tests/` verifica estructuras, contratos y equivalencia, y `docs/` registra análisis y decisiones. No hay interfaz, red, persistencia bancaria ni servicios.
+
+El motor optimizado usa una lista de transacciones, una tabla hash de ID a registro y otra de ID a posición, un AVL ordenado por `(timestamp,id)`, una tabla de cuenta a conjunto de ID y un índice por estado. Para borrar sin recorrer y desplazar todos los elementos, coloca el último registro en la posición eliminada y quita la última celda. Luego actualiza la posición del registro movido. Las respuestas siempre usan el orden definido para la operación, aunque cambie la disposición de la lista. Top K usa `heapq.nsmallest` con la clave `(-monto, ID)`, así el monto queda descendente y los empates por ID ascendente.
+
+Las mutaciones comprueban duplicados y valores antes de tocar los índices. `check_consistency()` revisa el AVL, llama a `validate()` para cada tabla hash y comprueba las referencias entre transacciones e índices. La versión lenta solo mantiene una lista y busca recorriéndola. No se garantiza recuperación ante interrupciones del proceso o errores de memoria.
